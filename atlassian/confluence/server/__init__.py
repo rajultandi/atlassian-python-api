@@ -3713,15 +3713,14 @@ class Server(ConfluenceServerBase):
                             fixed system limits. Default: 500
         :return:
         """
-        url = f"rest/api/content?cql=space=spaceKey={space} and status={status}"
-        params = {}
+        params = {"spaceKey": space, "type": "page", "status": status}
         if limit:
             params["limit"] = limit
         if start:
             params["start"] = start
 
         try:
-            response = self.get(url, params=params)
+            response = self.get("rest/api/content", params=params)
         except HTTPError as e:
             if e.response.status_code == 404:
                 raise ApiPermissionError(

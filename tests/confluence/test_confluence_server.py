@@ -1828,6 +1828,17 @@ class TestConfluenceServer:
         )
 
     @patch.object(ConfluenceServer, "get")
+    def test_get_all_draft_pages_from_space_through_cql(self, mock_get, confluence_server):
+        """The space and the status are sent as the parameters that the content resource filters by."""
+        mock_get.return_value = {"results": [{"id": "123", "status": "draft"}]}
+        result = confluence_server.get_all_draft_pages_from_space_through_cql("TEST", start=25, limit=50)
+        assert result == [{"id": "123", "status": "draft"}]
+        mock_get.assert_called_once_with(
+            "rest/api/content",
+            params={"spaceKey": "TEST", "type": "page", "status": "draft", "limit": 50, "start": 25},
+        )
+
+    @patch.object(ConfluenceServer, "get")
     def test_get_all_draft_blog_posts_from_space(self, mock_get, confluence_server):
         """Test get_all_draft_blog_posts_from_space method."""
         mock_get.return_value = {"results": [{"id": "456", "title": "Draft Blog Post"}]}
